@@ -10,7 +10,7 @@ Work with any netcdf-like response from the ERDDAP server:
     ds = xr.open_dataset(url, engine="erddapy")
     ```
 
-1. NetCDF file (also works with the `ncCF` and `ncCFMA` reponses).
+1. NetCDF file (also works with the `ncCF` and `ncCFMA` responses).
     ```python
     url = "https://gliders.ioos.us/erddap/tabledap/amelia-20200825T1929.nc"
     ds = xr.open_dataset(url, engine="erddapy")
