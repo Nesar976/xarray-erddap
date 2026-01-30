@@ -8,12 +8,9 @@ import xarray as xr
 from erddapy.core.interfaces import to_xarray
 from xarray.backends import BackendEntrypoint
 
-# TODO: Implement guess_can_open
-# TODO: Check ncCFMA and other netcdf-like responses support
-
 
 def _is_netcdf(url: str) -> bool:
-    """Check if it .nc .ncCF, or (ncCFMA?) URL.
+    """Check if it .nc .ncCF, or ncCFMA URL.
 
     Parameters
     ----------
@@ -27,8 +24,10 @@ def _is_netcdf(url: str) -> bool:
 
     """
     isnetcdf = False
-    if any(ext in url for ext in (".nc?", ".ncCF?")) or url.endswith(
-        (".nc", ".ncCF"),
+    if any(
+        ext in url for ext in (".nc?", ".ncCF?", ".ncCFMA?")
+    ) or url.endswith(
+        (".nc", ".ncCF", ".ncCFMA"),
     ):
         isnetcdf = True
     return isnetcdf
