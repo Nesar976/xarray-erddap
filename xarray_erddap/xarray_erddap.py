@@ -3,6 +3,7 @@
 # https://docs.xarray.dev/en/stable/internals/how-to-add-new-backend.html
 
 import urllib.parse
+from typing import Any
 
 import xarray as xr
 from erddapy.core.interfaces import to_xarray
@@ -38,18 +39,22 @@ def _is_url(url: str) -> bool:
 
     Parameters
     ----------
-    url : str or unicode
-        ERDDAP netcdf-like URL
+    url : str
+        ERDDAP netcdf-like URL. Quotes are automatically stripped.
 
     Returns
     -------
     isurl : bool
-        True is `url` is a valid ERDDAP URL otherwise False.
+        True if `url` is a valid ERDDAP URL otherwise False.
 
     """
     isurl = False
     if not isinstance(url, str):
         isurl = False
+    
+    # Strip quotes if present
+    url = url.strip('"\'')
+    
     if url.startswith(("http://", "https://")) and "/erddap/" in url:
         isurl = True
     return isurl
@@ -74,6 +79,12 @@ class ERDDAPyBackendEntrypoint(BackendEntrypoint):
     ) -> xr.Dataset:
         """Open ERDDAP URLs as xarray datasets."""
         return open_erddap_dataset(filename_or_obj)
+    
+    def guess_can_open(self, filename_or_obj: str | Any) -> bool:
+        """
+        Backend open optimization for xarray.
+        """
+        return _is_url(filename_or_obj)
 
     open_dataset_parameters = ("filename_or_obj", "drop_variables")
 
@@ -82,6 +93,7 @@ class ERDDAPyBackendEntrypoint(BackendEntrypoint):
 
 def open_erddap_dataset(filename_or_obj: str) -> xr.Dataset:
     """Open an ERDDAP URL with a netcdf-like response as an xarray object."""
+    filename_or_obj = filename_or_obj.strip('"\'')
     if not _is_url(filename_or_obj):
         msg = f"Expected an ERDDAP URL, got {filename_or_obj}."
         raise ValueError(msg)
